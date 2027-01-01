@@ -28,6 +28,7 @@ constexpr int kListenBacklog = 1;
 
 class SocketPair {
 public:
+    // owns both ends until release or destruction
     SocketPair() {
         valid_ = socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors_) == 0;
     }
@@ -68,6 +69,7 @@ private:
 
 class TemporarySocketDirectory {
 public:
+    // removes directory during scoped cleanup
     ~TemporarySocketDirectory() {
         if (!path_.empty()) rmdir(path_.c_str());
     }

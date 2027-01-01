@@ -11,11 +11,13 @@
 namespace netgpu {
 
 struct TransportMessage {
+    // complete received message
     WireHeader header;
     std::vector<uint8_t> payload;
 };
 
 class ITransport {
+    // transport-independent message boundary
 public:
     explicit ITransport(uint32_t maxFragmentLength);
     virtual ~ITransport() = default;

@@ -8,7 +8,7 @@
 
 namespace netgpu {
 
-// NGPU in ascii
+// big-endian magic "NGPU"
 constexpr uint32_t kWireMagic = 0x4E475055;
 constexpr uint16_t kWireVersion = 1;
 
@@ -34,7 +34,7 @@ enum class MessageType : uint16_t {
     error = 9
 };
 
-// native layout, never copied to the wire directly
+// native layout only; wire encoding controls field order
 struct WireHeader {
     uint32_t magic = kWireMagic;
     uint16_t version = kWireVersion;
@@ -68,11 +68,13 @@ struct WireHeader {
 using WireBytes = std::array<uint8_t, kWireHeaderSize>;
 
 struct ByteView {
+    // non-owning range
     const uint8_t* data = nullptr;
     size_t size = 0;
 };
 
 struct MutableByteView {
+    // caller-owned mutable range
     uint8_t* data = nullptr;
     size_t size = 0;
 };
@@ -83,6 +85,7 @@ struct WirePayloadView {
 };
 
 class WireWriter {
+    // fixed 56-byte wire buffer
 public:
     void writeUint16(uint16_t value);
     void writeUint32(uint32_t value);
@@ -132,7 +135,7 @@ HeaderValidationResult validateFragmentSize(const WireHeader& header, uint32_t m
 HeaderValidationResult validateMessageSize(const WireHeader& header);
 HeaderValidationResult validateFragmentBounds(const WireHeader& header);
 
-// big-endian on the wire
+// big-endian wire fields
 WireBytes encodeHeader(const WireHeader& header);
 WireHeader decodeHeader(const WireBytes& bytes);
 HeaderValidationResult validateHeader(const WireHeader& header, uint32_t maxFragmentLength);

@@ -9,6 +9,7 @@ namespace netgpu {
 namespace {
 
 void writeBigEndianUint16(uint8_t* destination, uint16_t value) {
+    // big-endian ether type
     destination[0] = static_cast<uint8_t>(value >> 8);
     destination[1] = static_cast<uint8_t>(value);
 }
@@ -51,6 +52,7 @@ bool fitsPayloadLimits(size_t payloadLength, size_t maxPayloadLength) {
 }
 
 size_t deriveInterfacePayloadLimit(size_t mtu) {
+    // ethernet payload cannot exceed the fixed protocol maximum
     return std::min(mtu, kMaxEthernetPayloadSize);
 }
 

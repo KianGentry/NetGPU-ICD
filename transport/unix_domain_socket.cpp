@@ -19,12 +19,12 @@ struct UnixAddress {
 };
 
 bool isValidUnixSocketPath(const std::string& path) {
+    // include room for trailing null terminator
     return !path.empty() && path.size() < sizeof(sockaddr_un::sun_path);
 }
 
 socklen_t calculateUnixAddressLength(const std::string& path) {
-    return static_cast<socklen_t>(
-        offsetof(sockaddr_un, sun_path) + path.size() + 1);
+    return static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + path.size() + 1);
 }
 
 bool copyUnixSocketPath(sockaddr_un& address, const std::string& path) {
@@ -66,12 +66,11 @@ ssize_t writeSomeBytes(int socketFd, const uint8_t* bytes, size_t byteCount) {
 }
 
 template<typename BytePointer, typename TransferSome>
-bool transferExactly(int socketFd, BytePointer bytes, size_t byteCount,
-    TransferSome transferSome) {
+bool transferExactly(int socketFd, BytePointer bytes, size_t byteCount, TransferSome transferSome) {
+    // retry interruptions; continue after partial progress
     size_t transferred = 0;
     while (transferred < byteCount) {
-        const ssize_t result = transferSome(
-            socketFd, bytes + transferred, byteCount - transferred);
+        const ssize_t result = transferSome(socketFd, bytes + transferred, byteCount - transferred);
         if (result == 0) return false;
         if (result < 0) {
             if (errno == EINTR) continue;
@@ -150,9 +149,8 @@ bool UnixDomainSocket::readExactly(MutableByteView destination) {
 }
 
 bool UnixDomainSocket::writeExactly(ByteView source) {
-    return socketDescriptor_.isValid()
-        && transferExactly(socketDescriptor_.get(), source.data,
-            source.size, writeSomeBytes);
+    return socketDescriptor_.isValid() && 
+    transferExactly(socketDescriptor_.get(), source.data, source.size, writeSomeBytes);
 }
 
 } // namespace netgpu

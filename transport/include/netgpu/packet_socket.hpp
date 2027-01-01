@@ -9,6 +9,7 @@
 namespace netgpu {
 
 class PacketSocket {
+    // linux af_packet resource owner
 public:
     PacketSocket() = default;
     ~PacketSocket();

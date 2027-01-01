@@ -54,6 +54,7 @@ bool ITransport::sendMessage(const WireHeader& header, const std::vector<uint8_t
 }
 
 bool ITransport::receiveMessage(TransportMessage& message) {
+    // lock receive pipeline before allocating payload
     std::lock_guard<std::mutex> lock(receiveMutex_);
     const auto header = readAndValidateHeader();
     if (!header) return false;

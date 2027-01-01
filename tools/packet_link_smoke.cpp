@@ -23,6 +23,7 @@ std::optional<uint8_t> parseHexNibble(char digit) {
 }
 
 std::optional<uint8_t> parseMacAddressByte(const std::string& text, size_t offset) {
+    // exactly two hexadecimal digits per byte
     if (offset + 1 >= text.size()) return std::nullopt;
     const auto high = parseHexNibble(text[offset]);
     const auto low = parseHexNibble(text[offset + 1]);
@@ -59,6 +60,7 @@ bool payloadMatches(const netgpu::EthernetFrameView& frame, netgpu::MessageType 
 using ReceiveDeadline = std::chrono::steady_clock::time_point;
 
 ReceiveDeadline makeReceiveDeadline(int timeoutMilliseconds) {
+    // monotonic deadline prevents clock adjustment effects
     return std::chrono::steady_clock::now()
         + std::chrono::milliseconds(timeoutMilliseconds);
 }
@@ -112,6 +114,7 @@ bool receiveSmokeMessage(netgpu::PacketSocket& socket,
 
 bool sendSmokeMessage(netgpu::PacketSocket& socket, const netgpu::MacAddress& destination,
     const netgpu::MacAddress& source, netgpu::MessageType messageType) {
+    // smoke payloads contain no body; message type identifies ping or pong
 
     netgpu::WireHeader header;
     header.messageType = static_cast<uint16_t>(messageType);

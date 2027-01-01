@@ -14,6 +14,7 @@ constexpr uint32_t kBytesInUint64 = 8;
 } // namespace
 
 void WireWriter::writeUint16(uint16_t value) {
+    // big-endian most-significant byte first
     bytes_[cursor_] = static_cast<uint8_t>(value >> 8);
     bytes_[cursor_ + 1] = static_cast<uint8_t>(value);
     cursor_ += kBytesInUint16;
@@ -94,6 +95,7 @@ bool isSupportedMessageType(uint16_t messageType) {
 }
 
 WireBytes encodeHeader(const WireHeader& header) {
+    // encode/decode field order must remain identical
     WireWriter writer;
     writer.writeUint32(header.magic);
     writer.writeUint16(header.version);
@@ -175,6 +177,7 @@ HeaderValidationResult validateHeader(const WireHeader& header, uint32_t maxFrag
 
 std::optional<std::vector<uint8_t>> encodeWirePayload(
     const WireHeader& header, const std::vector<uint8_t>& fragment) {
+    // header fragment length must describe the supplied bytes
     if (fragment.size() != header.fragmentLength) {
         return std::nullopt;
     }

@@ -9,6 +9,7 @@ const netgpu::MacAddress kDestination = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02};
 const netgpu::MacAddress kSource = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
 
 bool frameRoundTrips() {
+    // destination, source, payload must survive encode/decode
     const std::vector<uint8_t> payload = {0x4E, 0x47, 0x50, 0x55};
     std::vector<uint8_t> frame;
     if (!netgpu::encodeEthernetFrame(kDestination, kSource, payload, kInterfacePayloadLimit, frame)) return false;

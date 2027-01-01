@@ -15,6 +15,7 @@ constexpr size_t kMaxEthernetPayloadSize = 9000;
 using MacAddress = std::array<uint8_t, kEthernetAddressSize>;
 
 struct EthernetFrameLayout {
+    // standard ethernet header offsets
     static constexpr size_t destinationOffset = 0;
     static constexpr size_t sourceOffset = kEthernetAddressSize;
     static constexpr size_t etherTypeOffset = kEthernetAddressSize * 2;
@@ -29,6 +30,7 @@ constexpr size_t kEthernetHeaderSize = EthernetFrameLayout::headerSize;
 static_assert(kEthernetHeaderSize == 14, "Ethernet header layout must be 14 bytes");
 
 struct EthernetFrameView {
+    // payload points into the decoded frame buffer
     MacAddress destination{};
     MacAddress source{};
     const uint8_t* payload = nullptr;

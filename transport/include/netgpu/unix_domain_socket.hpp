@@ -9,7 +9,7 @@ namespace netgpu {
 class UnixDomainSocket final : public ITransport {
 public:
     explicit UnixDomainSocket(uint32_t maxFragmentLength);
-    // socket descriptor ownership transfers to this object
+    // descriptor ownership transfers here
     UnixDomainSocket(int socketFd, uint32_t maxFragmentLength);
     ~UnixDomainSocket() override;
 

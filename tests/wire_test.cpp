@@ -3,7 +3,7 @@
 constexpr uint32_t kWrongMagic = 0;
 constexpr uint16_t kWrongVersion = 2;
 
-// distinct values so a swapped field shows up
+// distinct values expose field-order mistakes
 constexpr uint16_t kSampleMessageType = static_cast<uint16_t>(netgpu::MessageType::request);
 constexpr uint16_t kUnknownMessageType = 0xFFFF;
 constexpr uint16_t kSampleFlags = 0x0304;

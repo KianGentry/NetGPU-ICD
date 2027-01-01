@@ -5,6 +5,7 @@
 namespace netgpu {
 
 class SocketDescriptor {
+    // non-copyable owning descriptor
 public:
     SocketDescriptor() = default;
     explicit SocketDescriptor(int descriptor) : descriptor_(descriptor) {}

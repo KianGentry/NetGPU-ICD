@@ -38,6 +38,7 @@ enum class PacketReceiveResult {
 };
 
 void setSystemError(std::string& errorMessage, const char* operation) {
+    // preserve operation plus errno text
     errorMessage = operation;
     errorMessage += ": ";
     errorMessage += std::strerror(errno);
@@ -95,6 +96,7 @@ std::optional<size_t> readInterfaceMtu(SocketDescriptor& socket,
 }
 
 PacketWaitResult waitForPacket(int socketFd, int timeoutMilliseconds) {
+    // poll distinguishes readiness, timeout, closure, interruption
     pollfd socketPoll{};
     socketPoll.fd = socketFd;
     socketPoll.events = POLLIN;
@@ -121,6 +123,7 @@ PacketReceiveResult receivePacketBytes(int socketFd,
     packetMessage.msg_iov = &packetData;
     packetMessage.msg_iovlen = 1;
     const ssize_t receivedSize = recvmsg(socketFd, &packetMessage, MSG_TRUNC);
+    // MSG_TRUNC marks packets larger than the fixed receive buffer
     if (receivedSize < 0) {
         if (errno == EINTR) return PacketReceiveResult::interrupted;
         if (errno == EBADF) return PacketReceiveResult::closedSocket;
@@ -139,6 +142,7 @@ PacketReceiveResult receivePacketBytes(int socketFd,
 std::optional<std::vector<uint8_t>> copyReceivedFrame(
     const std::array<uint8_t, kPacketBufferSize>& packetBuffer,
     size_t packetSize) {
+    // validate frame before copying owned result
     EthernetFrameView view;
     if (!decodeEthernetFrame(packetBuffer.data(), packetSize,
         kMaxEthernetPayloadSize, view)) return std::nullopt;
