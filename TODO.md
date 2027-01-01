@@ -20,27 +20,24 @@
 
 ## Current Focus
 
-- [x] After the physical ping/pong passes, replace the private payload with the common wire header and message types. The Ethernet codec owns the outer frame; `common` owns the transport-independent header and validation. This is the boundary the daemon will later consume.
+- [ ] Add explicit VLAN-tag handling, or reject tagged frames with a clear diagnostic.
+- [ ] Make packet receive skip unrelated or malformed frames until its finite deadline instead of failing the whole receive operation.
+- [ ] Add detailed send and receive error reporting to `PacketSocket`.
+- [ ] Define a message-level transport interface that supports both streams and whole L2 frames.
+- [ ] Keep AF_UNIX exact-byte framing behind its stream adapter.
+- [ ] Add an AF_PACKET message adapter that carries the common wire header in Ethernet payloads.
+- [ ] Enforce the per-frame fragment limit before send and before receive-side allocation.
+- [ ] Add a veth-backed AF_PACKET integration test for complete NetGPU messages.
 - [ ] Then implement discovery/handshake and the Vulkan-free `netgpu-hostd` dispatcher. It should validate frames before dispatch, answer supported discovery messages, and explicitly reject unsupported ones; the shader-module and command-buffer handlers remain stubs.
-- [ ] Before adding host GPU execution, verify the GT 710 and native Vulkan driver, then build the host Vulkan context and minimal executor. Keep hostd pinned to that native driver so it cannot recursively load the NetGPU ICD.
-- [ ] Once the host path is understood, add the client ICD manifest and loader-entrypoint skeleton. Test it in isolation with `VK_DRIVER_FILES`; it should safely enumerate zero remote devices until discovery exists.
 
 ## Ethernet And Wire Integration
 
 - [x] Query the selected interface MTU and derive the maximum frame payload from it.
 - [x] Reject outbound frames that exceed the selected interface MTU.
 - [x] Add tests for standard MTU, configured jumbo MTU and one-byte-over-limit frames.
-- [ ] Add explicit VLAN-tag handling, or reject tagged frames with a clear diagnostic.
-- [ ] Make packet receive skip unrelated or malformed frames until its finite deadline instead of failing the whole receive operation.
-- [ ] Add detailed send and receive error reporting to `PacketSocket`.
 
 ## AF_PACKET Transport
 
-- [ ] Define a message-level transport interface that supports both streams and whole L2 frames.
-- [ ] Keep AF_UNIX exact-byte framing behind its stream adapter.
-- [ ] Add an AF_PACKET message adapter that carries the common wire header in Ethernet payloads.
-- [ ] Enforce the per-frame fragment limit before send and before receive-side allocation.
-- [ ] Add a veth-backed AF_PACKET integration test for complete NetGPU messages.
 - [ ] Add a test for rejecting a wrong target device ID.
 - [ ] Add a test for filtering frames addressed to another destination MAC.
 - [ ] Obtain the local interface MAC from the selected interface instead of requiring duplicate manual configuration.
@@ -75,6 +72,7 @@
 
 ## Host Vulkan Preflight And Context
 
+- [ ] Before adding host GPU execution, verify the GT 710 and native Vulkan driver, then build the host Vulkan context and minimal executor. Keep hostd pinned to that native driver so it cannot recursively load the NetGPU ICD.
 - [ ] Record the host GPU model, PCI ID, kernel driver and Vulkan ICD.
 - [ ] Verify `vulkaninfo --summary` on the host lists the intended GPU.
 - [ ] Add a small host-only Vulkan probe that creates an instance and enumerates devices.
@@ -86,6 +84,7 @@
 
 ## Client ICD Loader Skeleton
 
+- [ ] Once the host path is understood, add the client ICD manifest and loader-entrypoint skeleton. Test it in isolation with `VK_DRIVER_FILES`; it should safely enumerate zero remote devices until discovery exists.
 - [ ] Add `client/manifest/netgpu_icd.json.in` with a relative shared-library path.
 - [ ] Add the ICD shared-library target to the root CMake file.
 - [ ] Add the linker export map and keep standard Vulkan symbols hidden.
