@@ -215,10 +215,21 @@ size_t PacketSocket::maxPayloadLength() const {
 }
 
 bool PacketSocket::sendFrame(const std::vector<uint8_t>& frame) {
-    if (!socketDescriptor_.isValid()) return false;
+    lastError_.clear();
+    if (!socketDescriptor_.isValid()) {
+        lastError_ = "sendto(AF_PACKET): socket is not open";
+        return false;
+    }
 
     EthernetFrameView view;
-    if (!decodeEthernetFrame(frame.data(), frame.size(), kMaxEthernetPayloadSize, view)) return false;
+    if (!decodeEthernetFrame(frame.data(), frame.size(), kMaxEthernetPayloadSize, view)) {
+        lastError_ = "sendto(AF_PACKET): invalid Ethernet frame";
+        return false;
+    }
+    if (!fitsInterfacePayloadLimit(view.payloadLength, maxPayloadLength_)) {
+        lastError_ = "sendto(AF_PACKET): payload exceeds interface limit";
+        return false;
+    }
 
     sockaddr_ll address{};
     address.sll_family = AF_PACKET;

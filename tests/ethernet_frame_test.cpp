@@ -61,6 +61,30 @@ bool interfacePayloadLimitsAreDerived() {
         && netgpu::deriveInterfacePayloadLimit(kOverProjectLimitMtu) == kJumboMtu;
 }
 
+bool interfaceMtuBoundariesAreEnforced() {
+    constexpr size_t kStandardMtu = 1500;
+    constexpr size_t kJumboMtu = 9000;
+    const netgpu::MacAddress destination = {};
+    const netgpu::MacAddress source = {};
+
+    for (const size_t mtu : {kStandardMtu, kJumboMtu}) {
+        const size_t payloadLimit = netgpu::deriveInterfacePayloadLimit(mtu);
+        std::vector<uint8_t> frame;
+        const std::vector<uint8_t> exactPayload(payloadLimit);
+        if (!netgpu::encodeEthernetFrame(
+                destination, source, exactPayload, payloadLimit, frame)) {
+            return false;
+        }
+
+        const std::vector<uint8_t> oversizedPayload(payloadLimit + 1);
+        if (netgpu::encodeEthernetFrame(
+                destination, source, oversizedPayload, payloadLimit, frame)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int main() {
     if (!frameRoundTrips()) return 1;
     if (!oversizedPayloadIsRejected()) return 1;
@@ -68,5 +92,6 @@ int main() {
     if (!truncatedFrameIsRejected()) return 1;
     if (!payloadLimitsAreSplitAndChecked()) return 1;
     if (!interfacePayloadLimitsAreDerived()) return 1;
+    if (!interfaceMtuBoundariesAreEnforced()) return 1;
     return 0;
 }

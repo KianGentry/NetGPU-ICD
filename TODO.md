@@ -28,8 +28,8 @@
 ## Ethernet And Wire Integration
 
 - [x] Query the selected interface MTU and derive the maximum frame payload from it.
-- [ ] Reject outbound frames that exceed the selected interface MTU.
-- [ ] Add tests for standard MTU, configured jumbo MTU and one-byte-over-limit frames.
+- [x] Reject outbound frames that exceed the selected interface MTU.
+- [x] Add tests for standard MTU, configured jumbo MTU and one-byte-over-limit frames.
 - [ ] Add explicit VLAN-tag handling, or reject tagged frames with a clear diagnostic.
 - [ ] Make packet receive skip unrelated or malformed frames until its finite deadline instead of failing the whole receive operation.
 - [ ] Add detailed send and receive error reporting to `PacketSocket`.
